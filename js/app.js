@@ -123,10 +123,23 @@ function renderTabs(){
   ensureRows();
   const nav=$('tabs');nav.textContent='';
   const add=(k,label)=>{const b=document.createElement('button');b.type='button';b.className='tab';b.setAttribute('role','tab');b.dataset.tab=k;b.id='t-'+k;b.textContent=label;b.setAttribute('aria-selected',k===S.tab?'true':'false');nav.appendChild(b)};
-  add('rekap','Rekap');for(const k of katKeys())add(k,katName(k));
+  add('rekap','Rekap');closeKatMenu();
+  for(const k of katKeys()){add(k,katName(k));
+    if(k===S.tab){const m=document.createElement('button');m.type='button';m.className='tabmore';m.id='katmore';m.textContent='⋮';
+      m.setAttribute('aria-label','Menu kategori '+katName(k));m.setAttribute('aria-haspopup','menu');m.setAttribute('aria-expanded','false');nav.appendChild(m)}}
   const p=document.createElement('button');p.type='button';p.className='tab';p.id='addkat';p.textContent='+ Kategori';nav.appendChild(p);
   $('p-rab').hidden=S.tab==='rekap';$('p-rekap').hidden=S.tab!=='rekap';
-  $('delkat').hidden=!!BASE[S.tab];
+}
+function closeKatMenu(){const m=$('katmenu');if(!m)return;m.remove();const b=$('katmore');if(b)b.setAttribute('aria-expanded','false')}
+function openKatMenu(){
+  if($('katmenu')){closeKatMenu();return}
+  const btn=$('katmore'),m=document.createElement('div');m.id='katmenu';m.className='katmenu';m.setAttribute('role','menu');
+  const item=(label,fn,cls)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=label;if(cls)b.className=cls;b.onclick=()=>{closeKatMenu();fn()};m.appendChild(b)};
+  item('Ubah nama',renameKat);if(!BASE[S.tab])item('Hapus kategori',removeKat,'bahaya');
+  document.body.appendChild(m);btn.setAttribute('aria-expanded','true');
+  const r=btn.getBoundingClientRect();
+  m.style.left=Math.max(8,Math.min(r.right-m.offsetWidth,window.innerWidth-m.offsetWidth-8))+'px';m.style.top=(r.bottom+8)+'px';
+  m.firstChild.focus();
 }
 function katDlg(title,value,self,done){
   let inp,er;
@@ -1167,9 +1180,10 @@ function init(){
     S.rows.ars=[mkRow()];S.rows.mep=[mkRow()];S.rows.str.push(mkRow());
   }
   sel.addEventListener('change',()=>{S.loc=+sel.value;hideSug();if(!S.info.lokasi||LOCS.some(L=>L.name===S.info.lokasi))S.info.lokasi=undefined;render();save()});
-  $('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;if(t.id==='addkat'){addKat();return}S.tab=t.dataset.tab;hideSug();render();save()});
-  $('renkat').addEventListener('click',renameKat);
-  $('delkat').addEventListener('click',removeKat);
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#katmenu,#katmore'))closeKatMenu()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('katmenu')){closeKatMenu();$('katmore').focus()}});
+  window.addEventListener('resize',closeKatMenu);window.addEventListener('scroll',closeKatMenu,true);
+  $('tabs').addEventListener('click',e=>{if(e.target.closest('#katmore')){openKatMenu();return}const t=e.target.closest('.tab');if(!t)return;if(t.id==='addkat'){addKat();return}S.tab=t.dataset.tab;hideSug();render();save()});
   $('add1').addEventListener('click',()=>{const r=mkRow();S.rows[S.tab].push(r);renderRows(r.id);save()});
   $('addh').addEventListener('click',()=>{const r=mkRow({head:true});S.rows[S.tab].push(r);renderRows(r.id);save()});
   $('add5').addEventListener('click',()=>{let r;for(let i=0;i<5;i++){r=mkRow();S.rows[S.tab].push(r)}renderRows(r.id);save()});
