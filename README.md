@@ -19,3 +19,8 @@ Klik dua kali pada `index.html` tidak bisa memuat data.
 Catatan data: proyek tersimpan merujuk item berdasarkan urutan di `harga.json`.
 Tambahkan item baru di akhir; jangan menyisipkan, menghapus, atau mengurutkan ulang.
 Harga juga ada di `ahsp.json`, jadi keduanya harus diperbarui bersama.
+
+## Kategori dan database
+
+Kategori paten: `str`, `ars`, `mep`. Kategori tambahan (`k_...`) disimpan di `projects.info._kat`.
+Perubahan database ada di folder `supabase/`. Jalankan sebelum memasang versi yang membutuhkannya.
