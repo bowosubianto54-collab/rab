@@ -694,7 +694,7 @@ function fld(parent,label,type,ac,ph){
   const i=document.createElement('input');i.type=type||'text';i.autocomplete=ac||'off';i.placeholder=ph||'';
   w.appendChild(i);parent.appendChild(w);return i;
 }
-function confirmDlg(title,text,okLabel){return sDlg({title,text,buttons:[{label:'Batal',ghost:true,value:false},{label:okLabel||'Lanjut',value:true}]}).then(v=>v===true)}
+function confirmDlg(title,text){return sDlg({title,text,buttons:[{label:'Tidak',ghost:true,value:false},{label:'Ya',value:true}]}).then(v=>v===true)}
 
 /* --- login --- */
 async function loginDlg(){
@@ -1126,11 +1126,10 @@ function initRT(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CUR&&SBUSER)schedMerge(500)});
 }
 async function delProject(p){
-  let ti,er;
-  const ok=await sDlg({title:'Hapus proyek?',text:'Proyek "'+p.name+'" beserta semua barisnya dihapus permanen dari online dan tidak bisa dikembalikan. Ketik nama proyek untuk melanjutkan.',
-    body:b=>{ti=fld(b,'Nama proyek','text','off','');er=document.createElement('div');er.className='derr';b.appendChild(er)},
-    buttons:[{label:'Batal',ghost:true,value:false},{label:'Hapus permanen',fn:async()=>{
-      if(ti.value.trim()!==p.name.trim()){er.textContent='Nama tidak cocok.';return false}
+  let er;
+  const ok=await sDlg({title:'Hapus proyek?',text:'Proyek "'+p.name+'" beserta semua barisnya akan dihapus permanen.',
+    body:b=>{er=document.createElement('div');er.className='derr';b.appendChild(er)},
+    buttons:[{label:'Tidak',ghost:true,value:false},{label:'Ya',fn:async()=>{
       const{data,error}=await sb.from('projects').delete().eq('id',p.id).select('id');
       if(error){er.textContent=errMsg(error);return false}
       if(!data||!data.length){er.textContent='Ditolak database. Pastikan SQL izin hapus proyek sudah dijalankan.';return false}}}]});
@@ -1187,11 +1186,10 @@ function init(){
   $('add1').addEventListener('click',()=>{const r=mkRow();S.rows[S.tab].push(r);renderRows(r.id);save()});
   $('addh').addEventListener('click',()=>{const r=mkRow({head:true});S.rows[S.tab].push(r);renderRows(r.id);save()});
   $('add5').addEventListener('click',()=>{let r;for(let i=0;i<5;i++){r=mkRow();S.rows[S.tab].push(r)}renderRows(r.id);save()});
-  let armed=false,tm=null;
-  $('clear').addEventListener('click',()=>{
-    const b=$('clear');
-    if(!armed){armed=true;b.textContent='Yakin? Klik lagi untuk menghapus semua baris';tm=setTimeout(()=>{armed=false;b.textContent='Kosongkan'},3500);return}
-    clearTimeout(tm);armed=false;b.textContent='Kosongkan';S.rows[S.tab]=[mkRow(),mkRow(),mkRow()];S.sample=false;render();save();
+  $('clear').addEventListener('click',async()=>{
+    const k=S.tab;
+    if(!await confirmDlg('Kosongkan isian?','Semua baris di '+katName(k)+' akan dihapus.'))return;
+    S.rows[k]=[mkRow(),mkRow(),mkRow()];S.sample=false;render();save();
   });
   $('dismiss').addEventListener('click',()=>{S.sample=false;render();save()});
   $('dl').addEventListener('click',askExport);
