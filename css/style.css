@@ -322,3 +322,11 @@ body::after{animation:none!important;mix-blend-mode:normal;opacity:.18}
 
 /* atribut hidden harus menang atas display:flex */
 [hidden]{display:none!important}
+
+/* menu kategori */
+.tabmore{margin-left:-4px;border:0;background:var(--accent);color:#05040a;font-weight:700;font-size:18px;line-height:1;min-width:34px;cursor:pointer;border-left:1px solid #05040a55}
+.katmenu{position:fixed;z-index:1000;min-width:180px;display:flex;flex-direction:column;padding:6px;background:var(--surface);border:1px solid var(--line-strong);box-shadow:0 18px 40px -10px #000}
+.katmenu button{background:none;border:0;color:var(--fg);text-align:left;padding:11px 12px;cursor:pointer;font-weight:600}
+.katmenu button:hover,.katmenu button:focus-visible{background:var(--surface-2)}
+.katmenu .bahaya{color:var(--danger)}
+.tabmore{animation:flick 4s infinite}
